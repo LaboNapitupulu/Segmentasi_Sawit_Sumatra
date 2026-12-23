@@ -1,0 +1,92 @@
+{
+  "format": "TorchScript, PyTorch 2.7.1",
+  "created_utc": "2026-11-21T07:41:22.496823+00:00",
+  "condition": "ten_bands",
+  "bands": [
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "B8",
+    "B8A",
+    "B11",
+    "B12"
+  ],
+  "mean": [
+    0.05556709488908335,
+    0.07429379696822355,
+    0.05836505141542308,
+    0.1074236411488635,
+    0.24877853774661293,
+    0.3060595834173854,
+    0.3044447709794287,
+    0.3353757948966555,
+    0.19792258938427026,
+    0.10459831389664788
+  ],
+  "std": [
+    0.036446578056845085,
+    0.033051559468674614,
+    0.03730133412566571,
+    0.03678233886995577,
+    0.0736845329970525,
+    0.09282393532551912,
+    0.09660483272033522,
+    0.10294989307232658,
+    0.06776236884144082,
+    0.04631905448927722
+  ],
+  "threshold": 0.5,
+  "mode": "plain",
+  "patch_size": 128,
+  "components": 3,
+  "input_units": "physical surface reflectance; multiply SR integer DN by 0.0001 first",
+  "native_band_resolution_m": {
+    "B2": 10,
+    "B3": 10,
+    "B4": 10,
+    "B5": 20,
+    "B6": 20,
+    "B7": 20,
+    "B8": 10,
+    "B8A": 20,
+    "B11": 20,
+    "B12": 20
+  },
+  "output_grid_m": 10,
+  "model_package_sha256": "fa2e8678a3e05ae0aaf6f62da4b42fcb071b1cefa52e24361d01f6b61ba7309d",
+  "cv_condition_miou_mean_seed_scores": 0.5384947117064781,
+  "cv_condition_miou_seed_sd": 0.022685197757616512,
+  "new_confirmation_point_metrics": {
+    "iou_palm": 0.6341463414634146,
+    "iou_nonpalm": 0.5588235294117647,
+    "miou": 0.5964849354375896,
+    "precision": 0.7027027027027027,
+    "recall": 0.8666666666666667,
+    "f1": 0.7761194029850746,
+    "accuracy": 0.75,
+    "valid_pixels": 120,
+    "confusion": [
+      [
+        38,
+        22
+      ],
+      [
+        8,
+        52
+      ]
+    ],
+    "undefined_metrics": []
+  },
+  "scope": "research model from 25 sampled Sumatra grids, labels 2020-2024; confirmation is class-balanced 2019 closed-canopy points, not dense segmentation or Sumatra-wide map accuracy",
+  "onnx_sha256": "4a353b28659187d162b9ce9ba877dc412f30c29cc2256b2b77342ee437468eb8",
+  "torchscript_sha256": "f92f662d27f1cbb4b6cf1ebbf11502fcee13fd38413e32d4ebb25e3924822abe",
+  "browser_input": "normalized FP32 [1,10,128,128]",
+  "onnx_opset": 17,
+  "maximum_dimension": 2048,
+  "maximum_upload_mb": 128,
+  "web_inference": "browser WebAssembly, no upload endpoint",
+  "deployment_is_new_training": false
+}

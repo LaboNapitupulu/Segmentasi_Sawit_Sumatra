@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv*/
+
+# Local data and checkpoints
+/data/processed/
+/artifacts/
+
+# Web
+node_modules/
+/web/dist/
+/web/test-output/
+.netlify/
+
+# Secrets and system files
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+Thumbs.db
+.DS_Store

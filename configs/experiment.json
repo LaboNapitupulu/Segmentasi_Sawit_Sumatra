@@ -1,0 +1,226 @@
+{
+  "description": "Paired four- versus ten-band comparison, fixed before model fitting on 2026-11-21.",
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "inner_seed": 42,
+  "training": {
+    "loss": "0.5 class-weighted BCE + 0.5 two-class soft Dice",
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 8,
+    "patch_size": 128,
+    "base_channels": 16,
+    "max_epochs": 60,
+    "patience": 10,
+    "minimum_improvement": 1e-06
+  },
+  "folds": [
+    {
+      "outer_fold": 1,
+      "outer_training_groups": [
+        "SG01",
+        "SG04",
+        "SG05",
+        "SG07",
+        "SG08",
+        "SG09",
+        "SG10",
+        "SG12",
+        "SG13",
+        "SG15",
+        "SG17",
+        "SG18",
+        "SG19"
+      ],
+      "outer_test_groups": [
+        "SG06",
+        "SG11",
+        "SG14",
+        "SG16"
+      ],
+      "primary_test_groups": [
+        "SG14",
+        "SG16"
+      ],
+      "inner_folds": [
+        {
+          "inner_fold": 1,
+          "training_groups": [
+            "SG01",
+            "SG04",
+            "SG05",
+            "SG10",
+            "SG13",
+            "SG18"
+          ],
+          "validation_groups": [
+            "SG07",
+            "SG08",
+            "SG09",
+            "SG12",
+            "SG15",
+            "SG17",
+            "SG19"
+          ]
+        },
+        {
+          "inner_fold": 2,
+          "training_groups": [
+            "SG07",
+            "SG08",
+            "SG09",
+            "SG12",
+            "SG15",
+            "SG17",
+            "SG19"
+          ],
+          "validation_groups": [
+            "SG01",
+            "SG04",
+            "SG05",
+            "SG10",
+            "SG13",
+            "SG18"
+          ]
+        }
+      ]
+    },
+    {
+      "outer_fold": 2,
+      "outer_training_groups": [
+        "SG01",
+        "SG04",
+        "SG05",
+        "SG06",
+        "SG10",
+        "SG11",
+        "SG14",
+        "SG16",
+        "SG19"
+      ],
+      "outer_test_groups": [
+        "SG07",
+        "SG08",
+        "SG09",
+        "SG12",
+        "SG13",
+        "SG15",
+        "SG17",
+        "SG18"
+      ],
+      "primary_test_groups": [
+        "SG07",
+        "SG08",
+        "SG17",
+        "SG18"
+      ],
+      "inner_folds": [
+        {
+          "inner_fold": 1,
+          "training_groups": [
+            "SG01",
+            "SG04",
+            "SG05",
+            "SG11",
+            "SG16"
+          ],
+          "validation_groups": [
+            "SG06",
+            "SG10",
+            "SG14",
+            "SG19"
+          ]
+        },
+        {
+          "inner_fold": 2,
+          "training_groups": [
+            "SG06",
+            "SG10",
+            "SG14",
+            "SG19"
+          ],
+          "validation_groups": [
+            "SG01",
+            "SG04",
+            "SG05",
+            "SG11",
+            "SG16"
+          ]
+        }
+      ]
+    },
+    {
+      "outer_fold": 3,
+      "outer_training_groups": [
+        "SG06",
+        "SG07",
+        "SG08",
+        "SG09",
+        "SG11",
+        "SG12",
+        "SG13",
+        "SG14",
+        "SG15",
+        "SG16",
+        "SG17",
+        "SG18"
+      ],
+      "outer_test_groups": [
+        "SG01",
+        "SG04",
+        "SG05",
+        "SG10",
+        "SG19"
+      ],
+      "primary_test_groups": [
+        "SG01",
+        "SG04",
+        "SG19"
+      ],
+      "inner_folds": [
+        {
+          "inner_fold": 1,
+          "training_groups": [
+            "SG09",
+            "SG11",
+            "SG13",
+            "SG15",
+            "SG16",
+            "SG17"
+          ],
+          "validation_groups": [
+            "SG06",
+            "SG07",
+            "SG08",
+            "SG12",
+            "SG14",
+            "SG18"
+          ]
+        },
+        {
+          "inner_fold": 2,
+          "training_groups": [
+            "SG06",
+            "SG07",
+            "SG08",
+            "SG12",
+            "SG14",
+            "SG18"
+          ],
+          "validation_groups": [
+            "SG09",
+            "SG11",
+            "SG13",
+            "SG15",
+            "SG16",
+            "SG17"
+          ]
+        }
+      ]
+    }
+  ]
+}

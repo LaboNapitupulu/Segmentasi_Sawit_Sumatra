@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oilpalm"
+version = "1.0.0"
+description = "Oil-palm segmentation from four- and ten-band Sentinel-2 imagery in Sumatra"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Labo Napitupulu" },
+  { name = "Givaro Ananta" },
+  { name = "Eigi Artamevia" },
+]
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "rasterio>=1.4",
+  "onnxruntime>=1.20",
+]
+
+[project.optional-dependencies]
+train = ["torch>=2.7", "onnx>=1.17"]
+data = ["earthengine-api>=1.7", "pyproj>=3.6"]
+notebooks = ["jupyterlab>=4.4", "matplotlib>=3.9", "pandas>=2.2"]
+dev = ["pytest>=8", "black==25.1.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

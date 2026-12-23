@@ -1,0 +1,93 @@
+{
+  "group_miou": {
+    "four_bands": {
+      "estimate": 0.4745130193592268,
+      "lower": 0.38599362095661366,
+      "upper": 0.5761136754393205
+    },
+    "ten_bands": {
+      "estimate": 0.5384947117064781,
+      "lower": 0.4773317374531865,
+      "upper": 0.6190537734489377
+    },
+    "inner_selected": {
+      "estimate": 0.4891894706414136,
+      "lower": 0.4110903169418741,
+      "upper": 0.5859268139160513
+    },
+    "majority_class": {
+      "estimate": 0.3674082747164701,
+      "lower": 0.3102681338618169,
+      "upper": 0.4221828928964315
+    }
+  },
+  "group_miou_difference": {
+    "ten_minus_four": {
+      "estimate": 0.06398169234725137,
+      "lower": 0.013679237304594619,
+      "upper": 0.1177847694772771
+    },
+    "inner_selected_minus_four": {
+      "estimate": 0.014676451282186741,
+      "lower": -0.012283925111783537,
+      "upper": 0.05106752755249919
+    }
+  },
+  "confirmation_points": {
+    "four_bands": {
+      "miou": {
+        "lower": 0.34908465028946956,
+        "upper": 0.5157841998588053
+      },
+      "accuracy": {
+        "lower": 0.5217391304347826,
+        "upper": 0.6875110815602835
+      },
+      "iou_palm": {
+        "lower": 0.369855568790947,
+        "upper": 0.5844155844155844
+      },
+      "f1": {
+        "lower": 0.5399920634920635,
+        "upper": 0.7377049180327869
+      }
+    },
+    "ten_bands": {
+      "miou": {
+        "lower": 0.5132545051847378,
+        "upper": 0.6761505753100581
+      },
+      "accuracy": {
+        "lower": 0.6836734693877551,
+        "upper": 0.8103448275862069
+      },
+      "iou_palm": {
+        "lower": 0.5277777777777778,
+        "upper": 0.720935822898032
+      },
+      "f1": {
+        "lower": 0.6909090909090909,
+        "upper": 0.8378416125622828
+      }
+    },
+    "difference": {
+      "miou": {
+        "lower": 0.06916387322954268,
+        "upper": 0.2575682493727744
+      },
+      "accuracy": {
+        "lower": 0.06000000000000005,
+        "upper": 0.22689075630252098
+      },
+      "iou_palm": {
+        "lower": 0.06434778022381206,
+        "upper": 0.2328797534165181
+      },
+      "f1": {
+        "lower": 0.052292228521832976,
+        "upper": 0.20170087650639557
+      }
+    }
+  },
+  "note": "Descriptive 95% percentile intervals, 10,000 resamples of nine geographic groups or one-degree blocks. They do not estimate map accuracy for the whole island."
+}

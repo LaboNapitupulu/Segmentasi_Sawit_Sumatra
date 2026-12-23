@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "verified_utc": "2026-11-21T12:19:13.860053+00:00",
+  "model_package_sha256": "fa2e8678a3e05ae0aaf6f62da4b42fcb071b1cefa52e24361d01f6b61ba7309d",
+  "onnx_sha256": "4a353b28659187d162b9ce9ba877dc412f30c29cc2256b2b77342ee437468eb8",
+  "tolerance": 1e-05,
+  "actual_reference_checks": [
+    {
+      "point_id": 5388,
+      "reference_class": 0,
+      "maximum_probability_difference": 1.7881393432617188e-07,
+      "decision_differences": 0
+    },
+    {
+      "point_id": 6574,
+      "reference_class": 1,
+      "maximum_probability_difference": 1.7881393432617188e-07,
+      "decision_differences": 0
+    }
+  ],
+  "new_training": false,
+  "scope": "numerical export verification; research evaluation scores retained without recalibration"
+}

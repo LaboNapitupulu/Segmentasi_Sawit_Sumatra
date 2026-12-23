@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10231d">
+  <meta name="description" content="Analisis segmentasi sawit pada Sentinel-2: peta, komposisi kelas, distribusi probabilitas dan profil spektral.">
+  <title>Sawit Sumatra · Analisis citra Sentinel-2</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./fonts/SourceSans3VF-Upright.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <a class="skip-link" href="#analysis">Lewati ke isi</a>
+  <header class="site-header">
+    <div class="header-inner"><a class="site-name" href="./">Sawit <span>Sumatra</span></a>
+    <nav aria-label="Bagian halaman"><a href="#peta">Peta</a><a href="#hasil">Hasil</a><a href="#evaluasi-daerah">Evaluasi</a><a href="#data">Data</a></nav></div>
+  </header>
+  <div class="control-bar">
+    <div class="control-inner">
+      <div class="scene-picker"><label class="source-field" for="source-select"><span class="sr-only">Daerah dan grid</span><select id="source-select"><option id="local-option" value="local" hidden>Berkas lokal</option></select></label><p id="dataset-date" class="scene-date">Memuat daerah…</p></div>
+      <div class="control-actions"><button id="file-pick" class="outline-button">Buka GeoTIFF</button><input id="file-input" type="file" accept=".tif,.tiff,image/tiff" hidden><button id="run-button" class="solid-button" disabled>Jalankan model</button><button id="format-open" class="plain-button format-button" aria-label="Format input" title="Format input">i</button></div>
+      <div id="file-options" class="file-options" hidden>
+        <label for="input-scale">Nilai piksel<select id="input-scale"><option value="1">Reflectance</option><option value="0.0001">DN × 0,0001</option></select></label>
+        <label class="check-field"><input id="bands-confirm" type="checkbox"><span>Urutan 10 band sudah sesuai</span></label><button id="input-order-open" class="plain-button">Lihat urutan band</button>
+      </div>
+      <div class="process-status"><p id="status-message" role="status">Memuat citra…</p><div id="inference-progress" hidden><progress id="progress-bar" max="100" aria-label="Proses prediksi"></progress><span id="progress-text"></span></div></div>
+      <p id="error-message" class="error-message" role="alert" hidden></p>
+    </div>
+  </div>
+  <main id="analysis" class="page" data-view="compare" tabindex="-1">
+    <section id="peta" class="page-section" aria-labelledby="map-title">
+      <h1 id="dataset-name" class="sr-only">Perkebunan Riau</h1><h2 id="map-title" class="sr-only">Peta dan hasil prediksi</h2>
+        <div class="map-card surface interactive-map">
+          <div class="map-controls">
+            <div class="view-tools" role="group" aria-label="Tampilan peta"><button data-view="source" aria-pressed="false">Citra</button><button data-view="result" aria-pressed="false">Prediksi</button><button data-view="compare" aria-pressed="true">Geser batas</button><button data-view="split" aria-pressed="false">Berjajar</button></div>
+            <div class="result-toolbar"><details id="layer-options" class="layer-options"><summary>Tampilan</summary><div class="display-settings"><span class="settings-label">Prediksi</span><div class="result-modes" role="group" aria-label="Jenis prediksi"><button data-result="classes" aria-pressed="true" disabled>Kelas</button><button data-result="probability" aria-pressed="false" disabled>Probabilitas</button></div><label class="contrast-control"><input id="rgb-contrast" type="checkbox" checked>Kontras RGB</label><p class="contrast-note">Rentang 2–98% untuk tampilan RGB. Nilai band dan prediksi tetap.</p><label class="opacity-control" for="layer-opacity">Opasitas<input id="layer-opacity" type="range" min="0" max="100" value="100"><output id="opacity-value" for="layer-opacity">100%</output></label></div></details></div>
+          </div>
+          <div class="map-area">
+            <section id="comparison-stage" class="comparison" aria-labelledby="comparison-heading"><h2 id="comparison-heading" class="sr-only">Citra dan prediksi</h2>
+              <div class="figure-grid">
+                <figure class="source-pane"><h3 class="pane-label">Sentinel-2 · RGB</h3><div class="map-frame"><div id="source-map" class="map-view" tabindex="0" role="region" aria-label="Citra Sentinel-2 RGB" aria-describedby="map-keyboard"></div><p id="source-placeholder" class="map-message">Memuat citra…</p></div></figure>
+                <figure class="result-pane"><h3 class="pane-label">Prediksi sawit</h3><div class="map-frame"><div id="result-map" class="map-view" tabindex="0" role="region" aria-label="Peta hasil segmentasi" aria-describedby="map-keyboard"></div><p id="result-placeholder" class="map-message">Belum ada hasil. Jalankan model pada citra yang dibuka.</p></div></figure>
+              </div>
+            </section>
+            <div class="compare-divider" aria-hidden="true"></div><button id="compare-handle" class="compare-handle" role="slider" aria-label="Batas perbandingan citra dan prediksi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50 persen citra, 50 persen prediksi" aria-orientation="horizontal"><span aria-hidden="true">↔</span></button>
+            <div class="navigation-tools" role="group" aria-label="Navigasi peta"><button id="zoom-in" class="square-button" aria-label="Perbesar peta">+</button><button id="zoom-out" class="square-button" aria-label="Perkecil peta">−</button><button id="fit-view" class="square-button fit-button" aria-label="Tampilkan seluruh citra">Fit</button></div>
+            <details id="map-legend" class="map-legend" aria-label="Legenda prediksi" open><summary>Legenda</summary><span id="class-legend" class="legend"><span><i class="swatch palm"></i>Sawit</span><span><i class="swatch other"></i>Bukan sawit</span><span><i class="swatch nodata"></i>Tanpa data</span></span><span id="probability-legend" class="probability-legend" hidden>P(sawit)<span class="probability-ramp"><span>0</span><i></i><span>1</span></span></span></details>
+            <span id="view-resolution" class="view-resolution" aria-label="Resolusi tampilan">…</span>
+          </div>
+          <div id="brush-feedback" class="brush-feedback" hidden><p id="brush-status" role="status"></p><button id="clear-filter" class="plain-button">Hapus sorotan</button></div>
+          <p id="map-keyboard" class="sr-only">Geser pegangan untuk membandingkan. Klik citra untuk memeriksa piksel. Ctrl/⌘ + wheel untuk zoom; tombol panah untuk pan dan Enter untuk memilih pusat saat peta terfokus. Fit menampilkan seluruh citra.</p>
+          <div class="map-caption"><span id="rgb-display-mode">RGB · kontras 2–98%</span><p id="input-properties">Memuat metadata…</p><span id="map-hint" class="map-hint">Klik piksel untuk detail</span><a id="pixel-jump" href="#hasil" hidden>Lihat piksel terpilih ↓</a></div>
+        </div>
+    </section>
+    <section id="hasil" class="page-section insights" aria-label="Ringkasan citra dan distribusi">
+<div class="evidence-left"><div class="evidence-tabs" role="tablist" aria-label="Bukti citra"><button id="overview-tab" role="tab" aria-controls="composition-panel" aria-selected="true" data-evidence="overview">Komposisi</button><button id="pixel-tab" role="tab" aria-controls="pixel-inspector" aria-selected="false" data-evidence="pixel" tabindex="-1" disabled>Piksel</button></div>
+<section id="composition-panel" class="results" role="tabpanel" aria-labelledby="overview-tab" aria-busy="false">
+          <div class="result-heading"><h2 id="results-heading">Komposisi citra</h2><p id="result-origin">Belum ada hasil</p></div>
+          <p class="result-lead"><strong id="summary-share">…</strong><span>diprediksi sebagai sawit<small>dari seluruh piksel valid</small></span></p>
+          <div id="composition-bar" class="composition-bar" role="img" aria-label="Belum ada hasil prediksi"></div>
+          <div id="composition-values" class="composition-values">Belum ada hasil prediksi.</div>
+          <div class="coverage-block"><h3 class="sr-only">Cakupan data</h3><div id="coverage-bar" class="coverage-bar" role="img" aria-label="Belum ada citra"></div><p id="coverage-values" class="chart-note"></p></div>
+          <details class="pixel-summary"><summary>Rincian piksel dan luas</summary><div class="table-wrap"><table class="summary-table"><caption class="sr-only">Jumlah piksel, luas dan proporsi prediksi</caption>
+            <thead><tr><th scope="col">Kelas</th><th scope="col">Luas (ha)</th><th scope="col">Proporsi</th></tr></thead><tbody>
+              <tr><th scope="row">Sawit<span class="pixel-count"><span id="palm-pixels">…</span> piksel</span></th><td id="palm-area">…</td><td id="palm-percent">…</td></tr>
+              <tr><th scope="row">Bukan sawit<span class="pixel-count"><span id="other-pixels">…</span> piksel</span></th><td id="other-area">…</td><td id="other-percent">…</td></tr>
+              <tr><th scope="row">Tanpa data<span class="pixel-count"><span id="nodata-pixels">…</span> piksel</span></th><td colspan="2">Dikecualikan</td></tr>
+            </tbody><tfoot><tr><th scope="row">Total valid<span class="pixel-count"><span id="valid-pixels">…</span> piksel</span></th><td id="valid-area">…</td><td id="valid-percent">…</td></tr></tfoot></table></div><p class="area-note">Luas dihitung dari piksel prediksi dan belum dikoreksi kesalahan model.</p></details>
+        </section>
+<div id="pixel-inspector" class="pixel-inspector" role="tabpanel" aria-labelledby="pixel-tab" hidden>
+    <section id="profil" class="pixel-sheet" aria-labelledby="profile-title">
+      <div class="inspector-heading"><h2 id="profile-title">Piksel terpilih</h2><button id="pixel-close" class="square-button" aria-label="Tutup detail piksel">×</button></div>
+      <p id="pixel-info" class="inspector-location" role="status"></p>
+      <div class="inspector-tabs" role="tablist" aria-label="Detail piksel"><button id="crop-tab" role="tab" aria-selected="true" aria-controls="crop-panel" data-inspector="crop">Cuplikan</button><button id="spectrum-tab" role="tab" aria-selected="false" aria-controls="spectrum-panel" data-inspector="spectrum" tabindex="-1">Spektral</button></div>
+      <div class="surface profile-card">
+        <p id="pixel-empty" class="sr-only">Pilih satu piksel pada citra.</p>
+        <div id="pixel-details" class="pixel-details" hidden>
+          <section id="spectrum-panel" role="tabpanel" aria-labelledby="spectrum-tab" hidden class="spectral-analysis"><h3 id="spectral-title" class="sr-only">Reflektansi per band</h3><p id="spectral-location" class="sr-only"></p><div id="spectral-chart" class="chart"></div><p class="chart-note">Reflektansi sebelum normalisasi model. Jarak antarband pada grafik bersifat kategoris.</p><details><summary>Nilai sepuluh band</summary><table class="analysis-table"><thead><tr><th scope="col">Band</th><th scope="col">Reflektansi</th></tr></thead><tbody id="spectral-values"></tbody></table></details></section>
+          <section id="crop-panel" role="tabpanel" aria-labelledby="crop-tab" class="crop-analysis"><h3 id="crop-title" class="sr-only">Cuplikan lokasi</h3><div class="crop-pair"><figure><canvas id="crop-rgb" width="196" height="196" aria-label="Cuplikan RGB di sekitar piksel terpilih"></canvas><figcaption>Sentinel-2 · RGB</figcaption></figure><figure id="crop-prediction"><canvas id="crop-classes" width="196" height="196" aria-label="Cuplikan kelas di sekitar piksel terpilih"></canvas><figcaption>Prediksi kelas</figcaption></figure></div><p id="crop-missing" class="chart-note" hidden>Prediksi belum tersedia.</p><p id="crop-extent" class="chart-note"></p></section>
+        </div>
+      </div>
+    </section>
+          </div>
+        </div>
+    <section id="distribusi" class="page-section" aria-labelledby="distribution-title">
+      <div class="section-heading"><h2 id="distribution-title">Probabilitas sawit</h2></div>
+      <div class="distribution-card">
+        <div class="distribution-grid"><div><h3 id="histogram-title" class="sr-only">Probabilitas sawit per piksel</h3><p id="analysis-source" class="analysis-source sr-only">Belum ada citra</p><div id="histogram-chart" class="chart" tabindex="0" aria-label="Histogram probabilitas; panah memilih rentang, Enter menyorot piksel" aria-describedby="histogram-detail histogram-hint"></div><p id="histogram-detail" class="chart-readout" aria-live="polite"></p></div>
+<p id="threshold-note" class="near-threshold">Belum ada hasil prediksi.</p></div>
+        <p id="histogram-hint" class="chart-note">Klik batang untuk menyorot pikselnya di peta. Panah memilih rentang; Enter menerapkan dan Escape menghapus sorotan.</p>
+        <div id="range-preview" class="range-preview" hidden><canvas id="range-canvas" width="160" height="160" aria-label="Lokasi piksel yang disorot pada seluruh citra"></canvas><div><p id="range-description"></p><a href="#peta">Lihat sorotan di peta</a><button id="clear-range" class="plain-button">Hapus sorotan</button></div></div>
+        <details class="bin-data"><summary>Ambang dan rincian piksel</summary><p class="chart-note">Ambang kelas sawit adalah 0,5. Rentang 0,4–0,6 bersifat deskriptif; probabilitas belum dikalibrasi sebagai keyakinan. Histogram menghitung seluruh piksel valid pada citra, terlepas dari zoom peta.</p><div class="table-wrap"><table class="analysis-table"><thead><tr><th scope="col">Rentang P</th><th scope="col">Piksel</th><th scope="col">Proporsi</th></tr></thead><tbody id="histogram-rows"></tbody></table></div><p class="chart-note">Batas bawah termasuk; batas atas tidak termasuk, kecuali bin terakhir. Tanpa data dikecualikan. Fokuskan grafik dan gunakan panah kiri/kanan untuk membaca rentang.</p></details>
+      </div>
+    </section>
+    </section>
+    <section id="evaluasi-daerah" class="page-section regional-evaluation" aria-labelledby="regional-title">
+      <div class="section-heading"><h2 id="regional-title">Evaluasi daerah terpilih</h2><a href="./evaluations.json" download>Unduh data evaluasi</a></div>
+      <div id="regional-content" aria-live="polite"><p>Memuat evaluasi…</p></div>
+    </section>
+    <section id="evaluasi" class="page-section" aria-labelledby="evaluation-title">
+      <div class="section-heading"><h2 id="evaluation-title">Seberapa baik modelnya?</h2><p class="section-context">Hasil uji pada 9 kelompok geografis dan 3 seed. Ini bukan pengukuran akurasi citra aktif.</p></div>
+      <div class="evaluation-grid">
+        <div class="surface evaluation-main"><div class="evaluation-scores"><div><h3>mIoU · sepuluh band</h3><strong>0,5385</strong><p>Rerata pada kondisi masukan sepuluh band.</p></div><div><h3>mIoU · seleksi inner</h3><strong>0,4892</strong><p>Prosedur pemilihan konfigurasi di dalam setiap fold.</p></div></div>
+        <table class="model-table"><caption>Perbandingan kondisi eksperimen</caption><thead><tr><th scope="col">Kondisi</th><th scope="col">mIoU</th><th scope="col">IoU sawit</th></tr></thead><tbody><tr><th scope="row">Empat band</th><td>0,4745</td><td>0,6568</td></tr><tr><th scope="row">Sepuluh band</th><td>0,5385</td><td>0,7171</td></tr><tr><th scope="row">Seleksi inner</th><td>0,4892</td><td>0,6478</td></tr></tbody></table></div>
+        <div class="surface evaluation-context"><h3>Ruang lingkup hasil</h3><p>Model memakai U-Net sepuluh band dengan ensemble tiga seed. Pelatihan mencakup 25 grid dari lima provinsi, berlabel 2020–2024.</p><p>Konfirmasi pada 120 titik publik tahun 2019 menghasilkan akurasi 75%. Sampelnya seimbang: 60 sawit dan 60 bukan sawit. Definisi referensi berbeda dari label pelatihan.</p><p>Hasil ini belum mewakili akurasi seluruh Sumatra atau berkas lokal yang tidak memiliki label pembanding.</p><button id="model-open" class="outline-button">Data dan metode model</button></div>
+      </div>
+    </section>
+    <section id="data" class="page-section" aria-labelledby="data-title">
+      <div class="section-heading"><h2 id="data-title">Data dan berkas hasil</h2><p class="section-context">Pemrosesan berlangsung di browser pada perangkat ini. Citra tidak diunggah.</p></div>
+      <div class="data-grid surface"><div><h3>Unduh prediksi</h3><p>Grid, CRS dan mask NoData mengikuti citra sumber.</p><div class="export-actions"><label for="export-kind">Berkas hasil<select id="export-kind"><option value="classes">Peta kelas (.tif)</option><option value="probability">Probabilitas (.tif)</option><option value="summary">Ringkasan (.json)</option></select></label><button id="export-button" class="solid-button" disabled>Unduh hasil</button></div></div><div class="source-attribution"><h3>Sumber penelitian</h3><ul><li><a href="https://doi.org/10.5281/zenodo.23874371" target="_blank" rel="noopener">Wafiq et al.</a>, label geospasial.</li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED" target="_blank" rel="noopener">Sentinel-2 SR Harmonized</a>, citra melalui Earth Engine.</li><li><a href="https://essd.copernicus.org/articles/13/1211/2021/" target="_blank" rel="noopener">Descals et al. (2021)</a>, referensi titik 2019.</li></ul><div class="document-links"><a href="./models/export-verification.json" target="_blank" rel="noopener">Verifikasi model</a><a href="./NOTICE.txt" target="_blank" rel="noopener">Atribusi</a><a href="./SOURCE_DATA_LICENSE.txt" target="_blank" rel="noopener">Lisensi data</a></div></div></div>
+    </section>
+  </main>
+  <div id="source-marker" class="pixel-marker" aria-hidden="true" hidden></div><div id="result-marker" class="pixel-marker" aria-hidden="true" hidden></div>
+  <dialog id="format-dialog" aria-labelledby="format-title">
+    <div class="dialog-heading"><h2 id="format-title">Format input</h2><button class="dialog-close square-button" aria-label="Tutup format input">×</button></div>
+    <table class="spec-table"><tbody>
+      <tr><th scope="row">Berkas</th><td>GeoTIFF, maksimum 128 MB dan 2.048 × 2.048 piksel.</td></tr>
+      <tr><th scope="row">Urutan band</th><td>B2, B3, B4, B5, B6, B7, B8, B8A, B11, B12.</td></tr>
+      <tr><th scope="row">Nilai</th><td>Surface reflectance. Untuk DN Sentinel-2, pilih DN × 0,0001.</td></tr>
+      <tr><th scope="row">Koordinat</th><td>WGS 84 / UTM, kode EPSG 326xx atau 327xx, satuan meter.</td></tr>
+      <tr><th scope="row">Grid</th><td>10 × 10 m, north-up, PixelIsArea. Seluruh band harus sejajar.</td></tr>
+      <tr><th scope="row">Piksel invalid</th><td>Gunakan nilai NoData eksplisit. Mask internal dan band alpha belum didukung.</td></tr>
+    </tbody></table>
+    <p>Siapkan koreksi atmosfer, resampling band 20 m, dan mask awan sebelum membuka citra. Aplikasi tidak mengerjakan praproses tersebut.</p>
+    <p>Output kelas memakai 0 untuk bukan sawit, 1 untuk sawit, dan 255 untuk NoData. Output probabilitas memakai 0 sampai 1 dan −9999 untuk NoData.</p>
+    <div class="dialog-actions"><button id="sample-download" class="outline-button" disabled>Unduh contoh .tif</button><button class="dialog-close plain-button">Tutup</button></div>
+  </dialog>
+  <dialog id="model-dialog" aria-labelledby="model-title">
+    <div class="dialog-heading"><h2 id="model-title">Data dan model</h2><button class="dialog-close square-button" aria-label="Tutup data dan model">×</button></div>
+    <h3>Model</h3><p>U-Net sepuluh band dengan ensemble tiga seed. Input dinormalisasi memakai statistik data train, lalu diproses dalam patch 128 × 128. Piksel masuk kelas sawit jika P(sawit) ≥ 0,5.</p>
+    <p>Bobot ONNX berasal dari model penelitian yang dikunci pada 21 November 2026. Inferensi memakai FP32 tanpa TTA; tidak ada pelatihan ulang untuk web. Seluruh pemrosesan berlangsung pada perangkat ini. Citra tidak diunggah.</p>
+    <h3>Evaluasi penelitian</h3>
+    <table class="model-table"><caption>Evaluasi primer: 9 kelompok geografis, 3 seed</caption><thead><tr><th scope="col">Kondisi</th><th scope="col">mIoU</th><th scope="col">IoU sawit</th></tr></thead><tbody><tr><td>Empat band</td><td>0,4745</td><td>0,6568</td></tr><tr><td>Sepuluh band</td><td>0,5385</td><td>0,7171</td></tr><tr><td>Seleksi inner</td><td>0,4892</td><td>0,6478</td></tr></tbody></table>
+    <p>Konfirmasi pada 120 titik publik tahun 2019 menghasilkan akurasi 75% dan mIoU tingkat titik 0,5965. Sampel terdiri atas 60 titik sawit dan 60 bukan sawit.</p>
+    <p>Angka tersebut bukan akurasi citra yang dibuka di aplikasi atau seluruh Sumatra. Data pelatihan mencakup 25 grid dari lima provinsi, dengan label 2020–2024. Referensi 2019 memakai definisi sawit bertajuk tertutup yang berbeda.</p>
+    <p>Probabilitas belum dikalibrasi sebagai tingkat keyakinan. Luas hasil adalah hitungan piksel model, bukan luas perkebunan terverifikasi. Opasitas hanya mengatur tampilan lapisan, bukan ambang klasifikasi.</p>
+    <h3>Sumber</h3><ul class="source-links"><li><a href="https://doi.org/10.5281/zenodo.23874371" target="_blank" rel="noopener">Wafiq et al., label geospasial</a></li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED" target="_blank" rel="noopener">Copernicus Sentinel-2 SR Harmonized</a>, melalui Earth Engine dan Cloud Score+ saat akuisisi.</li><li><a href="https://essd.copernicus.org/articles/13/1211/2021/" target="_blank" rel="noopener">Descals et al. (2021)</a>, referensi titik 2019.</li></ul>
+    <p>OpenLayers, Proj4js dan geotiff.js menangani peta dan raster. ONNX Runtime Web menjalankan model. Antarmuka memakai Source Sans 3 yang disertakan lokal.</p>
+    <div class="document-links"><a href="./models/export-verification.json" target="_blank" rel="noopener">Verifikasi model</a><a href="./NOTICE.txt" target="_blank" rel="noopener">Atribusi</a><a href="./SOURCE_DATA_LICENSE.txt" target="_blank" rel="noopener">Lisensi data</a><a href="./fonts/SourceSans3-LICENSE.md" target="_blank" rel="noopener">Lisensi font</a></div><div class="dialog-actions"><button class="dialog-close outline-button">Tutup</button></div>
+  </dialog>
+
+  <noscript><p>Aktifkan JavaScript untuk membuka citra dan menjalankan model.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.npz binary
+*.onnx binary
+*.tif binary
+*.f32 binary
+*.png binary
+*.webp binary
+*.woff2 binary
+# Hashed by the web application
+web/public/models/metadata.json -text

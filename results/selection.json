@@ -1,0 +1,71 @@
+{
+  "outer": [
+    {
+      "outer_fold": 1,
+      "scores": {
+        "four_bands": 0.522408014457478,
+        "ten_bands": 0.5995906340764182
+      },
+      "selected": "ten_bands",
+      "best_epochs": [
+        8,
+        14,
+        16,
+        14
+      ],
+      "shared_epochs": 14
+    },
+    {
+      "outer_fold": 2,
+      "scores": {
+        "four_bands": 0.4469299924574085,
+        "ten_bands": 0.5022397751406716
+      },
+      "selected": "ten_bands",
+      "best_epochs": [
+        2,
+        11,
+        10,
+        8
+      ],
+      "shared_epochs": 9
+    },
+    {
+      "outer_fold": 3,
+      "scores": {
+        "four_bands": 0.5786724473952636,
+        "ten_bands": 0.5747825969154037
+      },
+      "selected": "four_bands",
+      "best_epochs": [
+        8,
+        16,
+        9,
+        11
+      ],
+      "shared_epochs": 10
+    }
+  ],
+  "full_data": {
+    "scores": {
+      "four_bands": 0.51600348477005,
+      "ten_bands": 0.5588710020441645
+    },
+    "selected": "ten_bands",
+    "best_epochs": [
+      8,
+      14,
+      16,
+      14,
+      2,
+      11,
+      10,
+      8,
+      8,
+      16,
+      9,
+      11
+    ],
+    "shared_epochs": 10
+  }
+}

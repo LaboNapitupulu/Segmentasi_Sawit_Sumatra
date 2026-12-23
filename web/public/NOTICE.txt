@@ -1,0 +1,9 @@
+Research data attribution
+
+Wafiq, M. Warizmi; Cutter, Peter; Poortinga, Ate; dela Torre, Daniel Marc G; Tenneson, Karis; Teck, Vanna; Bihari, Enikoe; Saisaward, Chanarun; Suaruang, Weraphong; McMahon, Andrea; Muin, Andi Vika Faradiba; Batiran, Karno B.; Chairil, A; Qomar, Nurul; Metananda, Arya Arismaya; Ganz, David; Saah, David
+
+Open Land Use Reference Dataset for Palm Oil Landscapes in Indonesia — Geospatial Labels
+https://doi.org/10.5281/zenodo.23874371
+CC BY-NC-SA 4.0.
+Changes: Sumatra subset, rasterization to 10 m, binary regrouping, and ignored unknown/conflicting labels.
+Input: Copernicus Sentinel-2 SR through Earth Engine; added native 20 m bands are bilinearly resampled to the registered 10 m grid.
